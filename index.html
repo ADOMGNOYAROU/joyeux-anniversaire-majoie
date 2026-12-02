@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Joyeux anniversaire Majoie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=JetBrains+Mono:wght@400;700&family=Caveat:wght@600&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tendre : l'histoire d'amour de Majoie racontée comme un dépôt Git
+   IDEA une nuit étoilée où les souvenirs sont des étoiles, et l'histoire un git log où deux branches fusionnent
+   PICTURE une constellation qui écrit MAJOIE, un cœur, puis JE T'AIME ; ses photos en Polaroïd qu'on déplace
+   COLOUR nuit indigo #0c1030, jaune fleur #f6d66b et bleu roi #3d63d8 de son haut, vert feuille #7fd16b, corail #ff7a6b
+   TYPE Unbounded 800 pour les titres, JetBrains Mono pour le code, Caveat pour la lettre, Outfit pour le texte
+   LAYOUT démarrage ; ciel plein écran ; photos + texte ; git log ; gâteau ; lettre chiffrée ; fin */
+:root{--bg:#0c1030;--panel:#151a45;--line:#2a3170;--ink:#f3f1ff;--muted:#a9acd6;--gold:#f6d66b;--blue:#3d63d8;--leaf:#7fd16b;--coral:#ff7a6b;--rose:#ff8fb3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+main{position:relative;z-index:1}
+.band{max-width:1240px;margin:0 auto;padding-block:clamp(40px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:Unbounded,Outfit,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,3.8vw,42px);margin-bottom:12px}
+.lead{color:var(--muted);margin:0 0 22px;max-width:34em}
+.mono{font-family:JetBrains Mono,ui-monospace,monospace}
+.k{color:var(--rose)}.s{color:var(--gold)}.c{color:#7d82b8;font-style:italic}.ok{color:var(--leaf)}.n{color:#8fb8ff}.p{color:var(--muted)}
+button{font:700 15px JetBrains Mono,monospace;min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--gold);color:#1a1640;cursor:pointer;transition:background .2s,transform .1s}
+button:hover{background:#ffe48f}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+button:active{transform:translateY(1px) scale(.98)}
+button.ghost{background:rgba(12,16,48,.8);color:var(--ink);border:1px solid var(--line)}
+/* démarrage */
+.intro{position:fixed;inset:0;z-index:10;background:#070a20;display:grid;place-items:center;padding:24px;transition:opacity 1s}
+.intro.gone{opacity:0;pointer-events:none}
+.introBox{width:min(620px,100%)}
+#boot{font:14px/1.9 JetBrains Mono,monospace;color:var(--leaf);min-height:11em;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 16px}
+.prog{height:6px;background:#1b2155;border-radius:3px;overflow:hidden;margin-bottom:24px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--gold),var(--leaf));transition:width .6s}
+#open{font-size:17px;min-height:56px;padding:0 30px;animation:glow 1.5s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 14px rgba(246,214,107,.16)}}
+/* ciel */
+.hero{text-align:center;padding-bottom:0}
+.hero h1{font-size:clamp(30px,5.6vw,66px);opacity:0;transform:translateY(20px);transition:opacity 1.2s .3s,transform 1.2s .3s}
+.on .hero h1{opacity:1;transform:none}
+.shine{background:linear-gradient(90deg,var(--gold),var(--leaf),#fff,var(--rose),var(--gold));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.skyFig{position:relative;height:min(62vh,580px);min-height:330px}
+.skyFig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.hint{color:var(--muted);font-size:15px;margin:0}
+/* photos */
+.photos{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,60px);align-items:center}
+.table{position:relative;height:clamp(480px,52vw,600px)}
+.pola{position:absolute;margin:0;width:min(300px,47%);background:#fffdf6;padding:12px 12px 0;border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.45);touch-action:none;cursor:grab;user-select:none;opacity:0;--x:0px;--y:0px;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.pola.in{opacity:1;animation:drop 1.1s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes drop{from{opacity:0;transform:translate(var(--x),calc(var(--y) - 260px)) rotate(calc(var(--r) * 4))}}
+.pola:active{cursor:grabbing}
+.pola img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;pointer-events:none;filter:brightness(2.4) grayscale(1) blur(8px);transition:filter 3.8s ease-out}
+.pola.dev img{filter:none}
+.pola figcaption{font:600 22px/1.15 Caveat,cursive;color:#2a2560;padding:12px 4px 16px;text-align:center}
+.pola.a{left:2%;top:4%;--r:-7deg}
+.pola.b{right:2%;top:14%;--r:6deg}
+.pola.a img{object-position:50% 30%}
+.pola.b img{object-position:62% 52%}
+/* git log */
+.logHead{font:14px JetBrains Mono,monospace;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 26px;overflow-wrap:anywhere}
+.log{position:relative;padding-left:84px;max-width:860px}
+.log svg{position:absolute;left:0;top:0;width:80px;height:100%;overflow:visible}
+.commit{position:relative;padding:12px 0 22px;opacity:0;transform:translateX(24px);transition:opacity .8s,transform .8s;cursor:pointer}
+.commit.in{opacity:1;transform:none}
+.cl1{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:14px JetBrains Mono,monospace}
+.hash{color:var(--coral)}
+.msg{font:700 15px/1.4 JetBrains Mono,monospace;color:var(--ink);margin:4px 0 6px;overflow-wrap:anywhere}
+.txt{margin:0;color:#d8d9f5;max-width:36em}
+.when{color:var(--muted)}
+.pill{font:700 12px JetBrains Mono,monospace;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.pill.h{background:var(--leaf);color:#0c2a10}.pill.t{background:var(--gold);color:#2a2000}.pill.b{border:1px solid var(--coral);color:var(--coral)}.pill.m{border:1px solid var(--gold);color:var(--gold)}
+/* gâteau */
+.cakeBand{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,60px);align-items:center}
+.fig{position:relative;min-height:380px;border-radius:16px;background:radial-gradient(110% 80% at 50% 100%,#24307a,rgba(12,16,48,0) 70%)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.candle{cursor:pointer;outline:none}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
+.candle:nth-child(2n) .flame{animation-duration:.42s}
+.out .flame{animation:none;opacity:0;transition:opacity .25s}
+.smoke{opacity:0}
+.out .smoke{animation:smoke 1.6s ease-out forwards}
+@keyframes flick{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.9,1.1) rotate(3deg)}}
+@keyframes smoke{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-40px)}}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wish{font:600 clamp(26px,3vw,34px)/1.2 Caveat,cursive;color:var(--gold);margin:0}
+/* lettre */
+.letter{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,60px);align-items:start}
+.json{font:14px/1.75 JetBrains Mono,monospace;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper{border-radius:10px;padding:26px clamp(18px,4vw,38px);background:#10153c;border:1px solid var(--line);color:var(--leaf);font:14px/1.8 JetBrains Mono,monospace;transition:background 1.2s,color 1.2s,box-shadow 1.2s;min-height:300px}
+.paper.clear{background:repeating-linear-gradient(#fffaf0 0 38px,#efe6cc 38px 39px);color:#1d1d4a;font:600 clamp(23px,2.6vw,28px)/39px Caveat,cursive;box-shadow:0 22px 50px rgba(0,0,0,.4);transform:rotate(-.6deg)}
+#letterText{white-space:pre-line;overflow-wrap:anywhere}
+.paperBar{display:flex;gap:10px;align-items:center;margin-bottom:14px;font:13px JetBrains Mono,monospace;color:var(--muted)}
+.clear .paperBar{display:none}
+/* fin */
+.end{text-align:center;padding-bottom:clamp(80px,12vw,140px)}
+.end h2{font-size:clamp(34px,6.4vw,76px);margin:14px 0 0}
+.tagline{font:14px JetBrains Mono,monospace;color:var(--muted);overflow-wrap:anywhere;margin:0}
+.sign{font:600 clamp(28px,3.8vw,42px)/1.2 Caveat,cursive;color:var(--gold);margin:22px 0 26px}
+.end .actions{justify-content:center}
+.music{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;font-size:13px;min-height:42px;padding:0 14px}
+@media(max-width:820px){.photos,.cakeBand,.letter{grid-template-columns:minmax(0,1fr)}.table{height:clamp(420px,120vw,540px)}.pola{width:52%}.pola figcaption{font-size:18px}.log{padding-left:64px}.log svg{width:60px}.fig{min-height:320px}}
+@media(prefers-reduced-motion:reduce){.flame,.shine,#open{animation:none}.pola.in{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<canvas id="fx"></canvas>
+
+<div class="intro" id="intro">
+  <div class="introBox">
+    <pre id="boot"></pre>
+    <div class="prog"><i id="progBar"></i></div>
+    <button id="open" hidden>Ouvrir, Majoie</button>
+  </div>
+</div>
+<button class="music ghost" id="music" hidden>Pause musique</button>
+
+<main>
+  <section class="band hero">
+    <h1>Joyeux anniversaire,<br><span class="shine">Majoie</span></h1>
+    <div class="skyFig"><canvas id="sky" aria-label="Une constellation qui écrit Majoie, dessine un cœur, puis écrit je t'aime"></canvas></div>
+    <p class="hint">Chaque étoile est un souvenir. Touche le ciel.</p>
+  </section>
+
+  <section class="band photos">
+    <div>
+      <h2>Deux photos, mille souvenirs</h2>
+      <p class="lead">Elles se développent sous tes yeux. Tu peux les déplacer, elles sont à toi.</p>
+      <p class="logHead" style="margin:0"><span class="k">const</span> sourire = <span class="s">"Majoie"</span>; <span class="c">// la seule définition qui compte</span></p>
+    </div>
+    <div class="table" id="table">
+      <figure class="pola a"><img src="majoie-1.jpg" alt="Majoie qui sourit, les mains sur le cœur"><figcaption>Les mains sur le cœur. C'est exactement ce que tu me fais.</figcaption></figure>
+      <figure class="pola b"><img src="majoie-2.jpg" alt="Majoie sous les arbres, en pleine lumière"><figcaption>Toi, en pleine lumière. Comme toujours.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>Notre histoire, commit par commit</h2>
+    <p class="lead">Deux branches qui ont fini par se rejoindre. Touche un souvenir.</p>
+    <p class="logHead"><span class="p">$</span> git log --graph --all <span class="s">notre-histoire</span></p>
+    <div class="log" id="log"><svg id="graph" aria-hidden="true"></svg></div>
+  </section>
+
+  <section class="band cakeBand">
+    <div>
+      <h2>Fais un vœu, Majoie</h2>
+      <p class="lead">Ton gâteau est prêt, aux couleurs de ton haut à fleurs. Souffle les bougies, une par une ou toutes d'un coup.</p>
+      <div class="actions">
+        <button id="blow">Souffler les bougies</button>
+        <button id="again" class="ghost" hidden>Rallumer</button>
+      </div>
+      <p class="wish" id="wish" hidden>Vœu enregistré. Je serai là pour le voir se réaliser.</p>
+    </div>
+    <div class="fig"><svg id="cakeSvg" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Gâteau d'anniversaire aux bougies allumées"></svg></div>
+  </section>
+
+  <section class="band letter">
+    <div>
+      <h2>Un message chiffré, rien que pour toi</h2>
+      <p class="lead">Exprimer ce que je ressens, ce n'est pas mon fort. Alors j'ai tout mis dans un fichier, et la clé, c'est toi.</p>
+<pre class="json"><span class="p">// majoie.json</span>
+{
+  <span class="n">"prénom"</span>: <span class="s">"Majoie"</span>,
+  <span class="n">"sourire"</span>: <span class="s">"contagieux"</span>,
+  <span class="n">"rire"</span>: <span class="s">"mon son préféré"</span>,
+  <span class="n">"style"</span>: <span class="s">"toujours au top"</span>,
+  <span class="n">"cœur"</span>: <span class="s">"immense"</span>,
+  <span class="n">"place_dans_ma_vie"</span>: <span class="s">"irremplaçable"</span>,
+  <span class="n">"bugs"</span>: <span class="ok">0</span>
+}</pre>
+    </div>
+    <div class="paper" id="paper">
+      <div class="paperBar"><span>lettre.asc</span><button id="decrypt">Déchiffrer avec mon cœur</button></div>
+      <div id="letterText"></div>
+    </div>
+  </section>
+
+  <section class="band end">
+    <p class="tagline"><span class="p">$</span> git tag -a <span class="s">majoie-pour-toujours</span> -m <span class="s">"Je t'aime"</span></p>
+    <h2><span class="shine">Joyeux anniversaire, Majoie</span></h2>
+    <p class="sign">Je t'aime. Aujourd'hui, demain, et dans toutes les prochaines versions.</p>
+    <div class="actions"><button id="finale">Encore des feux d'artifice</button></div>
+  </section>
+</main>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R = (a, b) => a + Math.random() * (b - a);
+const PAL = ['#f6d66b','#3d63d8','#7fd16b','#ff7a6b','#ffffff','#ff8fb3'];
+const heartPt = t => [16 * Math.sin(t) ** 3, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))];
+const drawHeart = (c, x, y, s, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.scale(s, s); c.fillStyle = col; c.beginPath();
+  c.moveTo(0, 3); c.bezierCurveTo(-10, -4, -6, -12, 0, -6); c.bezierCurveTo(6, -12, 10, -4, 0, 3); c.fill(); c.restore(); };
+const drawFlower = (c, x, y, s, col, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.fillStyle = col;
+  for (let k = 0; k < 5; k++) { c.rotate(Math.PI * 2 / 5); c.beginPath(); c.ellipse(0, -6 * s, 3.2 * s, 5.5 * s, 0, 0, 7); c.fill(); }
+  c.fillStyle = '#f6d66b'; c.beginPath(); c.arc(0, 0, 2.6 * s, 0, 7); c.fill(); c.restore(); };
+const fit = cv => { const d = Math.min(devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth), h = Math.round(cv.clientHeight); cv.width = w * d; cv.height = h * d;
+  const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return [c, w, h]; };
+const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+/* ===== Musique ===== */
+const song = new Audio();
+let actx = null, analyser = null, freq = null, playing = false, mode = '';
+const bufP = fetch('musique.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(() => null);
+const startMusic = async () => {
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume();
+    const buf = await bufP; if (!buf) throw 0;
+    const decoded = await actx.decodeAudioData(buf.slice(0));
+    analyser = actx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = .8;
+    freq = new Uint8Array(analyser.frequencyBinCount);
+    const src = actx.createBufferSource(); src.buffer = decoded; src.loop = true;
+    src.connect(analyser); analyser.connect(actx.destination); src.start();
+    mode = 'web'; playing = true;
+  } catch (e) {
+    analyser = null; mode = 'el'; song.src = 'musique.mp3'; song.loop = true;
+    song.play().then(() => { playing = true; }).catch(() => {});
+  }
+};
+const toggleMusic = () => {
+  if (mode === 'web') { if (playing) actx.suspend(); else actx.resume(); playing = !playing; }
+  else if (mode === 'el') { if (playing) song.pause(); else song.play().catch(() => {}); playing = !playing; }
+  musicBtn.textContent = playing ? 'Pause musique' : 'Remettre la musique';
+};
+const bass = t => {
+  if (analyser && playing) { analyser.getByteFrequencyData(freq); let s = 0; for (let i = 1; i < 7; i++) s += freq[i]; return s / (6 * 255); }
+  const b = (t / 1000) % 1.1; return .6 * Math.exp(-((b - .12) ** 2) / .002) + .4 * Math.exp(-((b - .34) ** 2) / .002);
+};
+
+/* ===== Fond : étoiles, fleurs qui tombent, étoiles filantes ===== */
+const bg = document.getElementById('bg');
+let bc, BW, BH, dust = [], petals = [], shooters = [], lastShoot = 0;
+const newPetal = y => ({ x: R(0, BW), y: y == null ? -20 : y, s: R(.6, 1.3), v: R(.3, .8), a: R(.25, .55), r: R(0, 6), vr: R(-.01, .01), w: R(0, 6), col: Math.random() < .6 ? '#e9ecff' : '#3d63d8' });
+const sizeBg = () => { [bc, BW, BH] = fit(bg);
+  dust = Array.from({ length: Math.round(BW * BH / 6000) }, () => ({ x: R(0, BW), y: R(0, BH), r: R(.5, 1.6), p: R(0, 6) }));
+  petals = Array.from({ length: 16 }, () => newPetal(R(0, BH))); };
+const drawBg = t => {
+  bc.clearRect(0, 0, BW, BH);
+  for (const s of dust) { bc.globalAlpha = .25 + .75 * Math.abs(Math.sin(t * .0007 + s.p)); bc.fillStyle = '#fff6d8'; bc.fillRect(s.x, s.y, s.r, s.r); }
+  for (const p of petals) {
+    if (!reduce) { p.y += p.v; p.x += Math.sin(t * .001 + p.w) * .5; p.r += p.vr; if (p.y > BH + 30) Object.assign(p, newPetal()); }
+    bc.globalAlpha = p.a; drawFlower(bc, p.x, p.y, p.s, p.col, p.r);
+  }
+  if (!reduce && t - lastShoot > 3800) { lastShoot = t; shooters.push({ x: R(BW * .2, BW), y: R(0, BH * .4), life: 0 }); }
+  shooters = shooters.filter(s => s.life < 50);
+  for (const s of shooters) { s.life++; s.x -= 11; s.y += 5; bc.globalAlpha = 1 - s.life / 50; bc.strokeStyle = '#fff6d8'; bc.lineWidth = 2;
+    bc.beginPath(); bc.moveTo(s.x, s.y); bc.lineTo(s.x + 70, s.y - 32); bc.stroke(); }
+  bc.globalAlpha = 1;
+};
+
+/* ===== La constellation : MAJOIE, un cœur, JE T'AIME ===== */
+const sky = document.getElementById('sky');
+let sx, SW = 0, SH = 0, stars = [], targets = [[], [], []], edges = [[], [], []], shape = 0, shapeAt = 0, gather = false;
+const sampleText = txt => {
+  const oc = document.createElement('canvas'); oc.width = SW; oc.height = SH; const o = oc.getContext('2d');
+  let fs = SH * .34; o.font = `800 ${fs}px Unbounded, sans-serif`;
+  const w = o.measureText(txt).width; if (w > SW * .92) { fs *= SW * .92 / w; o.font = `800 ${fs}px Unbounded, sans-serif`; }
+  o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#fff'; o.fillText(txt, SW / 2, SH / 2);
+  const d = o.getImageData(0, 0, SW, SH).data, st = Math.max(7, Math.round(fs / 6.5)), pts = [];
+  for (let y = 0; y < SH; y += st) for (let x = (Math.round(y / st) % 2) * st / 2; x < SW; x += st) { const xi = Math.round(x); if (d[(y * SW + xi) * 4 + 3] > 128) pts.push([xi, y]); }
+  return { pts, st };
+};
+const fitN = (pts, N) => pts.length ? Array.from({ length: N }, (_, i) => pts[Math.floor(i * pts.length / N)]) : Array.from({ length: N }, () => [SW / 2, SH / 2]);
+const linkNear = (pts, maxD) => { const e = [];
+  for (let i = 0; i < pts.length; i++) { let best = -1, bd = 1e9;
+    for (let j = 0; j < pts.length; j++) { if (j === i) continue; const dx = pts[i][0] - pts[j][0], dy = pts[i][1] - pts[j][1], d = Math.hypot(dx, dy); if (d > .5 && d < bd) { bd = d; best = j; } }
+    if (best >= 0 && bd < maxD) e.push([i, best]); }
+  return e; };
+const buildSky = () => {
+  [sx, SW, SH] = fit(sky); if (!SW || !SH) return;
+  const nm = sampleText('MAJOIE'), lv = sampleText("JE T'AIME");
+  const N = Math.min(170, Math.max(70, nm.pts.length));
+  if (stars.length !== N) stars = Array.from({ length: N }, () => ({ x: R(0, SW), y: R(0, SH), vx: 0, vy: 0, tw: R(0, 6), sz: R(1.1, 2.1) }));
+  const s = Math.min(SW / 36, SH / 33) * .92, cx = SW / 2, cy = SH / 2 - 2.5 * s;
+  targets[0] = fitN(nm.pts, N); edges[0] = linkNear(targets[0], nm.st * 1.6);
+  targets[1] = Array.from({ length: N }, (_, i) => { const [x, y] = heartPt(i / N * Math.PI * 2); return [cx + x * s, cy + y * s]; });
+  edges[1] = Array.from({ length: N }, (_, i) => [i, (i + 1) % N]);
+  targets[2] = fitN(lv.pts, N); edges[2] = linkNear(targets[2], lv.st * 1.6);
+};
+const drawSky = t => {
+  sx.clearRect(0, 0, SW, SH);
+  if (gather && !reduce && t - shapeAt > 6000) { shape = (shape + 1) % 3; shapeAt = t; }
+  const tg = targets[shape], b = reduce ? 0 : bass(t); let dist = 0;
+  for (let i = 0; i < stars.length; i++) { const s = stars[i];
+    if (gather && tg[i]) { s.vx += (tg[i][0] - s.x) * .02; s.vy += (tg[i][1] - s.y) * .02; } else { s.vx += R(-.06, .06); s.vy += R(-.06, .06); }
+    s.vx *= .88; s.vy *= .88; s.x += s.vx; s.y += s.vy;
+    if (gather && tg[i]) dist += Math.abs(tg[i][0] - s.x) + Math.abs(tg[i][1] - s.y); }
+  const settle = gather ? Math.max(0, 1 - dist / stars.length / 20) : 0;
+  if (settle > 0) { sx.strokeStyle = `rgba(246,214,107,${.6 * settle})`; sx.lineWidth = 1.2; sx.beginPath();
+    for (const [a, c] of edges[shape]) { sx.moveTo(stars[a].x, stars[a].y); sx.lineTo(stars[c].x, stars[c].y); } sx.stroke(); }
+  for (const s of stars) { const r = s.sz * (1 + .7 * b) * (.8 + .3 * Math.sin(t * .003 + s.tw));
+    sx.fillStyle = 'rgba(246,214,107,.16)'; sx.beginPath(); sx.arc(s.x, s.y, r * 4.5, 0, 7); sx.fill();
+    sx.fillStyle = '#fffbe6'; sx.beginPath(); sx.arc(s.x, s.y, r, 0, 7); sx.fill(); }
+};
+sky.addEventListener('click', e => { for (const s of stars) { s.vx += R(-22, 22); s.vy += R(-22, 22); } shape = (shape + 1) % 3; shapeAt = performance.now(); burst(e.clientX, e.clientY, 30); });
+
+/* ===== Effets : feux d'artifice, cœurs et fleurs ===== */
+const fx = document.getElementById('fx');
+let fc, FW, FH, parts = [], rockets = [];
+const sizeFx = () => { [fc, FW, FH] = fit(fx); };
+const burst = (x, y, n) => { if (reduce) return;
+  for (let i = 0; i < (n || 22); i++) { const a = R(0, Math.PI * 2), v = R(2, 7);
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, g: .18, life: 0, max: R(50, 90), col: PAL[i % PAL.length], k: i % 2 ? 'h' : 'f', s: R(.6, 1.2), r: R(-1, 1) }); } };
+const explode = (x, y, col) => { const hs = Math.random() < .5, n = hs ? 70 : 90;
+  for (let i = 0; i < n; i++) { let vx, vy;
+    if (hs) { const [a, b] = heartPt(i / n * Math.PI * 2); vx = a * .32; vy = b * .32; } else { const a = R(0, Math.PI * 2), v = R(1, 6.5); vx = Math.cos(a) * v; vy = Math.sin(a) * v; }
+    parts.push({ x, y, vx, vy, g: .05, life: 0, max: R(60, 95), col: Math.random() < .3 ? '#ffffff' : col, k: 'd', s: R(1.5, 2.7) }); } };
+const fireworks = n => { if (reduce) return;
+  for (let i = 0; i < n; i++) setTimeout(() => rockets.push({ x: R(FW * .15, FW * .85), y: FH + 10, vy: -R(9, 13), ty: R(FH * .12, FH * .45), col: PAL[i % 4] }), i * 300); };
+const drawFx = () => {
+  fc.clearRect(0, 0, FW, FH);
+  rockets = rockets.filter(r => { r.y += r.vy; r.vy *= .985; fc.fillStyle = r.col; fc.fillRect(r.x - 1.5, r.y, 3, 12);
+    if (r.y <= r.ty || r.vy > -2) { explode(r.x, r.y, r.col); return false; } return true; });
+  parts = parts.filter(p => p.life < p.max);
+  for (const p of parts) { p.life++; p.vx *= .98; p.vy = p.vy * .98 + p.g; p.x += p.vx; p.y += p.vy; fc.globalAlpha = 1 - p.life / p.max;
+    if (p.k === 'h') drawHeart(fc, p.x, p.y, p.s, p.col, p.r);
+    else if (p.k === 'f') drawFlower(fc, p.x, p.y, p.s * .8, p.col, p.r + p.life * .05);
+    else { fc.fillStyle = p.col; fc.beginPath(); fc.arc(p.x, p.y, p.s, 0, 7); fc.fill(); } }
+  fc.globalAlpha = 1;
+};
+
+sizeBg(); sizeFx();
+addEventListener('resize', () => { sizeBg(); sizeFx(); });
+const roS = new ResizeObserver(buildSky); roS.observe(sky);
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(buildSky);
+const loop = t => { try { drawBg(t); if (sx) drawSky(t); drawFx(); } catch (e) {} requestAnimationFrame(loop); };
+requestAnimationFrame(loop);
+
+/* ===== Démarrage ===== */
+const boot = document.getElementById('boot'), bar = document.getElementById('progBar'), openBtn = document.getElementById('open'), musicBtn = document.getElementById('music');
+const bootLines = ['$ git clone coeur://notre-histoire.git', "Cloning into 'notre-histoire'...", 'remote: Enumerating objects: ∞, done.', 'Receiving objects: 100% (souvenirs), done.', 'Resolving deltas: 100% (fous rires), done.', '> 1 surprise trouvée pour Majoie'];
+let bl = 0;
+const bootStep = () => {
+  if (bl < bootLines.length) { boot.textContent += (bl ? '\n' : '') + bootLines[bl++]; bar.style.width = (bl / bootLines.length * 100) + '%'; setTimeout(bootStep, reduce ? 0 : 620); }
+  else openBtn.hidden = false;
+};
+bootStep();
+openBtn.addEventListener('click', () => {
+  const intro = document.getElementById('intro');
+  intro.classList.add('gone'); setTimeout(() => { intro.hidden = true; }, 1000);
+  document.body.classList.add('on'); gather = true; shapeAt = performance.now(); musicBtn.hidden = false;
+  startMusic(); setTimeout(() => fireworks(8), 1200);
+});
+musicBtn.addEventListener('click', toggleMusic);
+
+/* ===== Polaroïds : arrivée, développement, déplacement ===== */
+const polas = [...document.querySelectorAll('.pola')];
+let zTop = 3;
+const ioP = new IntersectionObserver(es => { if (es[0].isIntersecting) { polas.forEach((p, i) => setTimeout(() => { p.classList.add('in'); setTimeout(() => p.classList.add('dev'), 500); }, reduce ? 0 : i * 450)); ioP.disconnect(); } }, { threshold: .25 });
+ioP.observe(document.getElementById('table'));
+polas.forEach(p => {
+  let drag = false, ox = 0, oy = 0, px = 0, py = 0, moved = 0;
+  p.addEventListener('pointerdown', e => { drag = true; moved = 0; p.setPointerCapture(e.pointerId); px = e.clientX - ox; py = e.clientY - oy; p.style.zIndex = ++zTop; p.style.animation = 'none'; });
+  p.addEventListener('pointermove', e => { if (!drag) return; ox = e.clientX - px; oy = e.clientY - py; moved++; p.style.setProperty('--x', ox + 'px'); p.style.setProperty('--y', oy + 'px'); });
+  p.addEventListener('pointerup', e => { drag = false; if (moved < 3) burst(e.clientX, e.clientY, 18); });
+});
+
+/* ===== git log : deux branches qui fusionnent ===== */
+const commits = [
+  { lane: 2, msg: 'init: moi, avant toi', txt: "Une vie normale, sans savoir que la plus belle partie restait à venir.", when: 'il y a longtemps', pills: [['b', 'moi']] },
+  { lane: 1, msg: 'init: toi, quelque part', txt: "Toi, ton sourire, ta lumière. Quelque part, pas encore dans ma vie.", when: 'il y a longtemps', pills: [['b', 'toi']] },
+  { lane: 1, merge: true, msg: "Merge branch 'moi' into 'toi' : notre rencontre", txt: "Le jour où nos chemins se sont croisés. Le plus beau merge de toute mon histoire, et sans aucun conflit.", when: 'le début de nous', pills: [['m', 'merge']] },
+  { lane: 1, msg: 'feat: nos premiers fous rires', txt: "Les conversations qui devaient durer cinq minutes et qui finissaient tard dans la nuit.", when: 'puis' },
+  { lane: 1, msg: 'feat: nos sorties, nos photos', txt: "Les balades au soleil, toi qui poses sous les arbres, et moi qui ne regarde que toi.", when: 'puis' },
+  { lane: 1, msg: 'fix: les jours difficiles', txt: "On a eu nos bugs, comme tout le monde. Mais on les a toujours corrigés ensemble.", when: 'parfois' },
+  { lane: 1, msg: 'refactor: moi, en mieux', txt: "Depuis toi, je suis une meilleure version de moi-même.", when: 'chaque jour' },
+  { lane: 1, head: true, msg: 'release: joyeux anniversaire, Majoie', txt: "Une année de plus à tes côtés. Et ce n'est que la version actuelle : les plus belles mises à jour arrivent.", when: "aujourd'hui", pills: [['h', 'HEAD → nous'], ['t', 'tag: anniversaire']] }
+];
+const log = document.getElementById('log'), graph = document.getElementById('graph');
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const hash = () => Array.from({ length: 7 }, () => '0123456789abcdef'[Math.floor(rnd() * 16)]).join('');
+log.insertAdjacentHTML('beforeend', commits.map(c => `<article class="commit"><div class="cl1"><span class="hash">${hash()}</span>${(c.pills || []).map(([k, l]) => `<span class="pill ${k}">${l}</span>`).join('')}<span class="when">${c.when}</span></div><p class="msg">${c.msg}</p><p class="txt">${c.txt}</p></article>`).join(''));
+const rows = [...log.querySelectorAll('.commit')];
+const drawGraph = () => {
+  const narrow = log.clientWidth < 600, L1 = narrow ? 18 : 24, L2 = narrow ? 44 : 56;
+  const ys = rows.map(r => r.offsetTop + 30), X = c => c.lane === 2 ? L2 : L1, last = ys[ys.length - 1];
+  let h = `<path d="M${L1} ${ys[1]}V${last}" stroke="#f6d66b" stroke-width="3" fill="none"/>`;
+  h += `<path d="M${L2} ${ys[0]}V${ys[2] - 34}C${L2} ${ys[2] - 10} ${L1} ${ys[2] - 22} ${L1} ${ys[2]}" stroke="#ff7a6b" stroke-width="3" fill="none"/>`;
+  commits.forEach((c, i) => {
+    const col = c.lane === 2 ? '#ff7a6b' : (c.head ? '#7fd16b' : '#f6d66b'), r = c.merge || c.head ? 9 : 7;
+    if (c.head) h += `<circle cx="${L1}" cy="${ys[i]}" r="16" fill="none" stroke="#7fd16b" stroke-opacity=".5" stroke-width="2"><animate attributeName="r" values="10;18;10" dur="1.6s" repeatCount="indefinite"/></circle>`;
+    h += `<circle cx="${X(c)}" cy="${ys[i]}" r="${r}" fill="#0c1030" stroke="${col}" stroke-width="3"/><circle cx="${X(c)}" cy="${ys[i]}" r="${r - 4}" fill="${col}"/>`;
+  });
+  graph.innerHTML = h;
+};
+const roG = new ResizeObserver(drawGraph); roG.observe(log);
+const ioC = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ioC.unobserve(e.target); } }), { threshold: .4 });
+rows.forEach(r => { if (reduce) r.classList.add('in'); else ioC.observe(r); r.addEventListener('click', e => burst(e.clientX, e.clientY, 20)); });
+
+/* ===== Gâteau ===== */
+const svg = document.getElementById('cakeSvg'), cx = 200;
+let candles = '';
+for (let k = 0; k < 5; k++) {
+  const x = cx - 100 + k * 50, col = ['#f6d66b','#ff8fb3','#7fd16b','#ff7a6b','#ffffff'][k];
+  candles += `<g class="candle" tabindex="0" role="button" aria-label="Bougie ${k + 1}">
+    <rect x="${x - 7}" y="118" width="14" height="52" rx="3" fill="${col}"/>
+    <path d="M${x - 7} 128l14-6M${x - 7} 142l14-6M${x - 7} 156l14-6" stroke="#3d63d8" stroke-opacity=".35" stroke-width="3"/>
+    <line x1="${x}" y1="118" x2="${x}" y2="110" stroke="#2a2550" stroke-width="2"/>
+    <g class="flame"><path d="M${x} 78c10 14 12 22 6 30-4 5-12 5-16 0-6-8 0-18 10-30z" fill="#ffc857"/><path d="M${x} 92c5 7 6 11 3 15-2 2-5 2-7 0-3-4 0-9 4-15z" fill="#fff4cf"/></g>
+    <circle class="smoke" cx="${x}" cy="100" r="6" fill="#d9d6f0"/></g>`;
+}
+const drips = (y, w, col) => { let d = `M${cx - w} ${y}`; for (let x = cx - w; x < cx + w; x += 28) d += `q7 ${18 + (x * 7 % 13)} 14 0q7 -6 14 0`; return `<path d="${d}V${y - 12}H${cx - w}z" fill="${col}"/>`; };
+const flowers = (y0, w, n) => Array.from({ length: n }, (_, j) => { const x = cx - w + 18 + j * (2 * w - 36) / (n - 1), y = y0 + (j % 2) * 16;
+  return `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-5" rx="3" ry="5" fill="#fff" transform="rotate(${a})"/>`).join('')}<circle r="2.6" fill="#f6d66b"/></g>`; }).join('');
+svg.innerHTML = `<ellipse cx="${cx}" cy="340" rx="175" ry="16" fill="#060820" opacity=".7"/>
+  <ellipse cx="${cx}" cy="330" rx="165" ry="18" fill="#e7e9ff"/>
+  <rect x="${cx - 140}" y="250" width="280" height="80" rx="10" fill="#2f4fa8"/><rect x="${cx - 140}" y="250" width="60" height="80" rx="10" fill="#3d63d8"/>
+  ${drips(262, 140, '#f6d66b')}
+  ${flowers(290, 140, 8)}
+  <rect x="${cx - 110}" y="170" width="220" height="82" rx="10" fill="#fffdf6"/><rect x="${cx - 110}" y="170" width="46" height="82" rx="10" fill="#ffffff"/>
+  ${drips(182, 110, '#7fd16b')}
+  <text x="${cx}" y="236" text-anchor="middle" font-family="Caveat,cursive" font-weight="600" font-size="34" fill="#2f4fa8">Majoie</text>
+  ${candles}`;
+const groups = [...svg.querySelectorAll('.candle')];
+const wish = document.getElementById('wish'), again = document.getElementById('again'), blowBtn = document.getElementById('blow');
+let finished = false;
+const blowOne = g => { if (g.classList.contains('out')) return; g.classList.add('out'); const [x, y] = center(g); burst(x, y, 8); check(); };
+const check = () => {
+  if (finished || !groups.every(g => g.classList.contains('out'))) return;
+  finished = true; wish.hidden = false; again.hidden = false; blowBtn.hidden = true; fireworks(16);
+};
+groups.forEach(g => {
+  g.addEventListener('click', () => blowOne(g));
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); blowOne(g); } });
+});
+blowBtn.addEventListener('click', () => groups.forEach((g, k) => setTimeout(() => blowOne(g), reduce ? 0 : k * 140)));
+again.addEventListener('click', () => { groups.forEach(g => g.classList.remove('out')); finished = false; wish.hidden = true; again.hidden = true; blowBtn.hidden = false; });
+
+/* ===== Lettre chiffrée ===== */
+const msg = `Majoie,
+
+On a une longue histoire, toi et moi. Des rires, des silences, des moments simples et des moments difficiles. Et à chaque fois, tu étais là.
+
+Exprimer ce que je ressens, ce n'est pas mon fort. Alors j'ai fait ce que je sais faire : j'ai écrit du code, ligne après ligne, rien que pour toi.
+
+Quand je regarde tes photos, je vois ce sourire qui me fait du bien, et ces mains posées sur ton cœur comme si tu disais merci à la vie. Aujourd'hui, c'est moi qui te dis merci.
+
+Merci pour tout ce qu'on a vécu. Et pour tout ce qu'on va encore vivre.
+
+Joyeux anniversaire, Majoie. Je t'aime.`;
+const GLY = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&*<>{}=+/';
+const scramble = upto => Array.from(msg, (ch, i) => i < upto || ch === ' ' || ch === '\n' ? ch : GLY[Math.floor(Math.random() * GLY.length)]).join('');
+const lt = document.getElementById('letterText'), paper = document.getElementById('paper'), decBtn = document.getElementById('decrypt');
+lt.textContent = scramble(0);
+let decoding = false;
+decBtn.addEventListener('click', e => {
+  if (decoding) return; decoding = true; const [x, y] = center(e.currentTarget); burst(x, y, 24);
+  decBtn.textContent = 'Déchiffrement...';
+  if (reduce) { lt.textContent = msg; paper.classList.add('clear'); return; }
+  let pos = 0; const per = Math.max(2, Math.round(msg.length / 160));
+  const step = () => { pos += per; lt.textContent = scramble(pos);
+    if (pos < msg.length) setTimeout(step, 30);
+    else { lt.textContent = msg; paper.classList.add('clear'); const [a, b] = center(paper); burst(a, b, 40); } };
+  step();
+});
+
+document.getElementById('finale').addEventListener('click', () => fireworks(22));
+}
+</script>
+</body>
+</html>
